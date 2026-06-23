@@ -1,0 +1,92 @@
+# bunutils
+
+A collection of rapid utilities for Bun, designed for high-performance and lightweight footprints.
+
+## Modules
+
+### Benchmark
+
+A Go-style benchmarking library for Bun. It emulates Go's `testing` benchmark runner, allowing dynamic iteration scaling, throughput measurements, and memory allocation tracking.
+
+#### API Reference
+
+```typescript
+import { benchmark, B } from "bunutils/benchmark";
+```
+
+##### `benchmark(name: string, fn: (b: B) => void | Promise<void>): void`
+Registers a benchmark.
+
+##### `benchmark.run(options?: BenchmarkOptions): Promise<BenchmarkResult[]>`
+Runs all registered benchmarks matching CLI flags or options.
+- **`options.benchTimeMs`**: Target benchmark duration (default `1000` ms).
+- **`options.benchMem`**: Track memory allocations (requires `bun:jsc`).
+- **`options.filterPattern`**: Regexp pattern to filter benchmarks by name.
+
+##### `B` (Benchmark context class)
+- **`N`**: Number of iterations.
+- **`resetTimer()`**: Resets benchmark timer and allocation counters. Use after expensive setups.
+- **`startTimer()` / `stopTimer()`**: Pauses or resumes timing.
+- **`setBytes(bytes: number)`**: Sets the number of bytes processed per op to report MB/s throughput.
+- **`reportAllocs()`**: Enables memory allocation and object count tracking for this benchmark.
+
+#### CLI Flags
+When executing benchmarks, the runner automatically parses process arguments (Go-style):
+- `-bench=<pattern>`: Run only benchmarks matching the regex.
+- `-benchtime=<duration>`: Target run duration (e.g., `1s`, `500ms`, `2s`).
+- `-benchmem`: Enable memory allocation reporting.
+
+#### Code Examples
+
+##### Synchronous Benchmark
+```typescript
+import { benchmark } from "bunutils/benchmark";
+
+benchmark("BenchmarkJSONParse", (b) => {
+  const jsonStr = '{"ok":true}';
+  b.resetTimer();
+  for (let i = 0; i < b.N; i++) {
+    JSON.parse(jsonStr);
+  }
+});
+```
+
+##### Asynchronous Benchmark
+```typescript
+import { benchmark } from "bunutils/benchmark";
+
+benchmark("BenchmarkAsyncFetch", async (b) => {
+  b.resetTimer();
+  for (let i = 0; i < b.N; i++) {
+    await Promise.resolve();
+  }
+});
+```
+
+##### Throughput (MB/s) Tracking
+```typescript
+import { benchmark } from "bunutils/benchmark";
+
+benchmark("BenchmarkStringify", (b) => {
+  const obj = { foo: "bar" };
+  const str = JSON.stringify(obj);
+  b.setBytes(str.length); // Enable MB/s
+  b.resetTimer();
+  for (let i = 0; i < b.N; i++) {
+    JSON.stringify(obj);
+  }
+});
+```
+
+##### Allocation Tracking
+```typescript
+import { benchmark } from "bunutils/benchmark";
+
+benchmark("BenchmarkArrayAlloc", (b) => {
+  b.reportAllocs(); // Enable B/op and allocs/op
+  b.resetTimer();
+  for (let i = 0; i < b.N; i++) {
+    const arr = new Array(100);
+  }
+});
+```

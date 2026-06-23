@@ -1,0 +1,58 @@
+{
+  "name": "bunutils",
+  "version": "0.1.0",
+  "description": "A collection of rapid utilities for Bun, featuring a Go-style benchmarking library.",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "type": "module",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./benchmark": {
+      "import": "./dist/benchmark/index.js",
+      "types": "./dist/benchmark/index.d.ts"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "llms.txt",
+    "llms-full.txt"
+  ],
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "check": "tsc --noEmit",
+    "lint": "biome lint .",
+    "format": "biome format --write .",
+    "format:check": "biome format .",
+    "test": "bun test"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.5.1",
+    "@types/bun": "latest"
+  },
+  "peerDependencies": {
+    "typescript": "^5"
+  },
+  "license": "MIT",
+  "author": "Vitaly",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/vintik100/bunutils.git"
+  },
+  "keywords": [
+    "bun",
+    "benchmark",
+    "testing",
+    "go-style",
+    "utilities"
+  ],
+  "bugs": {
+    "url": "https://github.com/vintik100/bunutils/issues"
+  },
+  "homepage": "https://github.com/vintik100/bunutils#readme"
+}
